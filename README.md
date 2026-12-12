@@ -30,9 +30,13 @@ expense-tracker-api/
 │   ├── config/
 │   │   └── db.js              # MongoDB Atlas connection setup
 │   ├── controllers/           # Route business logic (auth & expenses)
+│   │   └── authController.js
 │   ├── middleware/            # JWT auth guard & centralized error handler
 │   ├── models/                # Mongoose schemas (User & Expense)
+│   │   ├── User.js
+│   │   └── Expense.js
 │   ├── routes/                # Express API route definitions
+│   │   └── authRoutes.js
 │   └── server.js              # App entry point
 ├── .env.example               # Environment variable template
 ├── .gitignore
@@ -98,7 +102,7 @@ expense-tracker-api/
 
 ## 📅 Week 2 Build Progress
 - [x] **Day 8:** MVC folder structure & MongoDB Atlas connection
-- [ ] **Day 9:** `User` & `Expense` Mongoose schemas + user registration with password hashing
+- [x] **Day 9:** `User` & `Expense` Mongoose schemas + user registration with password hashing
 - [ ] **Day 10:** User login with JWT generation & `protect` auth middleware
 - [ ] **Day 11:** User-scoped Expense CRUD endpoints
 - [ ] **Day 12:** Category filtering & MongoDB `$group` spending summary aggregation
