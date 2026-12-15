@@ -32,6 +32,7 @@ expense-tracker-api/
 │   ├── controllers/           # Route business logic (auth & expenses)
 │   │   └── authController.js
 │   ├── middleware/            # JWT auth guard & centralized error handler
+│   │   └── authMiddleware.js
 │   ├── models/                # Mongoose schemas (User & Expense)
 │   │   ├── User.js
 │   │   └── Expense.js
