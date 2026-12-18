@@ -2,18 +2,112 @@ const mongoose = require("mongoose");
 const Expense = require("../models/Expense");
 
 //  @desc   Get all expenses for logged-in user
-//  @route  Get /api/expenses
+//  @route  Get /api/expenses?category=Food&startDate=2026-12-01&endDate=2026-12-31
 //  @access Private
 
 const getExpenses = async (req, res) => {
     try {
-        const expenses = (await Expense.find({ user: req.user._id })).sort({ date: -1 });
+        const { category, startDate, endDate } = req.query;
+
+        // Always restrict results to the logged-in user
+        const query = { user: req.user._id };
+
+        // Category filter
+        if (category) {
+            query.category = category;
+        }
+
+        // Date filter
+        if (startDate || endDate) {
+            query.date = {};
+
+            if (startDate) {
+                const start = new Date(startDate);
+
+                if (Number.isNaN(start.getTime())) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid startDate",
+                    });
+                }
+                query.date.$gte = start;
+            }
+
+            if (endDate) {
+                const end = new Date(endDate);
+
+                if (Number.isNaN(end.getTime())) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid endDate",
+                    });
+                }
+
+                // Include the entire end date
+                end.setUTCDate(end.getUTCDate() + 1);
+                query.date.$lt = end;
+            }
+
+            if (query.date.$gte && query.date.$lt && query.date.$gte >= query.date.$lt) {
+                return res.status(400).json({ success: false, message: "startDate must be before or equal to endDate", });
+            }
+        }
+
+        // Apply all filters
+        const expenses = await Expense.find(query).sort({ date: -1 });
         
         return res.status(200).json({ success: true, count: expenses.length, data: expenses });
     } catch (error) {
         console.error("Get Expenses Error:", error.message);
 
         return res.status(500).json({ success: false, message: "Falied to retrieve expenses", });
+    }
+};
+
+//  @desc   Get total spending grouped by category
+//  @route  GET /api/expenses/summary
+
+const getExpenseSummary = async (req, res) => {
+    try {
+        const summary = await Expense.aggregate([
+            //  Step 1: Filter expenses belonging only to this user
+            { $match: { user: req.user._id } },
+
+            //  Step 2: Group by category and sum amounts + count transactions
+            {
+                $group: {
+                    _id: "$category",
+                    totalAmount: { $sum: "$amount" },
+                    count: { $sum: 1 },
+                },
+            },
+
+            //  Step 3: Sort highest spending category first
+            { $sort: { totalAmount: -1 } },
+
+            //  Step 4: Clean up output field names
+            {
+                $project: {
+                    _id: 0,
+                    category: "$_id",
+                    totalAmount: 1,
+                    count: 1,
+                },
+            },
+        ]);
+
+        const grandTotal = summary.reduce((acc, item) => acc + item.totalAmount, 0);
+
+        return res.status(200).json({
+            success: true,
+            grandTotal,
+            data: summary,
+        });
+
+    } catch (error) {
+        console.error("Expense Summary Error:", error.message);
+
+        return res.status(500).json({ success: false, message: "Falied to generate expense summary" });
     }
 };
 
@@ -152,6 +246,7 @@ const deleteExpense = async (req, res) => {
 
 module.exports = {
     getExpenses,
+    getExpenseSummary,
     createExpense,
     updateExpense,
     deleteExpense,
