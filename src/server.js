@@ -7,6 +7,8 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 
+const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -14,14 +16,18 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Routes
-app.use("/api/auth", authRoutes);
-app.use("/api/expenses", expenseRoutes);
-
 // Health Check
 app.get("/api/health", (req, res) => {
     res.status(200).json({ success: true, message: "Expense Tracker API is running." });
 });
+
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/expenses", expenseRoutes);
+
+// Error Handling Middleware
+app.use(notFound);
+app.use(errorHandler);
 
 // Start Server
 const startServer = async () => {

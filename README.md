@@ -104,8 +104,8 @@ expense-tracker-api/
 ## 📅 Week 2 Build Progress
 - [x] **Day 8:** MVC folder structure & MongoDB Atlas connection
 - [x] **Day 9:** `User` & `Expense` Mongoose schemas + user registration with password hashing
-- [ ] **Day 10:** User login with JWT generation & `protect` auth middleware
-- [ ] **Day 11:** User-scoped Expense CRUD endpoints
-- [ ] **Day 12:** Category filtering & MongoDB `$group` spending summary aggregation
-- [ ] **Day 13:** Input validation, centralized error handler & Postman documentation
+- [x] **Day 10:** User login with JWT generation & `protect` auth middleware
+- [x] **Day 11:** User-scoped Expense CRUD endpoints
+- [x] **Day 12:** Category filtering & MongoDB `$group` spending summary aggregation
+- [x] **Day 13:** Input validation, centralized error handler & Postman documentation
 - [ ] **Day 14:** Live deployment on Render & final API testing
